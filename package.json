@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-sgntech-release",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Album, EP and single blocks for Sanity Studio — cover, facts and tracklist inside an article, with placeholders for tracks that have not been announced yet.",
   "keywords": [
     "album",
