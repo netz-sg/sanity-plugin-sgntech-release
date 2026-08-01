@@ -135,6 +135,38 @@ export function coverUrlOf(
 }
 
 /**
+ * The slug of a release, whether it comes as a plain string or as Sanity's
+ * `{current}` object.
+ *
+ * @public
+ */
+export function slugOf(release: ReleaseData | undefined): string {
+  const slug = release?.slug
+  if (typeof slug === 'string') return slug.trim()
+  if (slug && typeof slug === 'object' && typeof slug.current === 'string') {
+    return slug.current.trim()
+  }
+  return ''
+}
+
+/**
+ * Where the release block links to. An explicit URL wins; otherwise
+ * `resolveHref` builds one — that is where a Studio maps its own routing, since
+ * a plugin cannot know how a site is organized.
+ *
+ * @public
+ */
+export function releaseHref(
+  release: ReleaseData | undefined,
+  resolveHref?: (release: ReleaseData) => string | undefined,
+): string | undefined {
+  const explicit = (release?.url ?? '').trim()
+  if (explicit) return explicit
+  if (!release) return undefined
+  return resolveHref?.(release)?.trim() || undefined
+}
+
+/**
  * Alt text of the cover, falling back to the asset's own alt text and finally to
  * a description built from title and artist.
  *

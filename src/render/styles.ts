@@ -66,6 +66,20 @@ export const releaseStyles = `
   margin: 0;
 }
 
+.sgn-release__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sgn-release__link:hover,
+.sgn-release__link:focus-visible {
+  text-decoration: underline;
+}
+
+.sgn-release__cover .sgn-release__link {
+  display: block;
+}
+
 .sgn-release__facts {
   margin: 0;
   font-size: var(--sgn-release-meta-size);

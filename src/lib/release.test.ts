@@ -6,8 +6,10 @@ import {
   coverUrlOf,
   isUnknownTrack,
   placeholderWidth,
+  releaseHref,
   releaseStatus,
   resolveRelease,
+  slugOf,
   trackProgress,
   usableTracks,
 } from './release'
@@ -158,5 +160,33 @@ describe('cover', () => {
     expect(coverAltOf({cover: {alt: 'Own text'}, title: 'Zeit'})).toBe('Own text')
     expect(coverAltOf({cover: {asset: {altText: 'From the library'}}})).toBe('From the library')
     expect(coverAltOf({})).toBe('')
+  })
+})
+
+describe('slugOf', () => {
+  it('reads both slug shapes', () => {
+    expect(slugOf({slug: {current: 'zeit'}})).toBe('zeit')
+    expect(slugOf({slug: 'zeit'})).toBe('zeit')
+    expect(slugOf({})).toBe('')
+  })
+})
+
+describe('releaseHref', () => {
+  it('prefers the url entered in the Studio', () => {
+    expect(
+      releaseHref({url: 'https://example.com/a', slug: {current: 'zeit'}}, () => '/releases/zeit'),
+    ).toBe('https://example.com/a')
+  })
+
+  it('falls back to the resolver, which knows the site routing', () => {
+    expect(releaseHref({slug: {current: 'zeit'}}, (r) => `/releases/${slugOf(r)}`)).toBe(
+      '/releases/zeit',
+    )
+  })
+
+  it('stays undefined when neither is available', () => {
+    expect(releaseHref({slug: {current: 'zeit'}})).toBeUndefined()
+    expect(releaseHref({}, () => '')).toBeUndefined()
+    expect(releaseHref(undefined, () => '/x')).toBeUndefined()
   })
 })

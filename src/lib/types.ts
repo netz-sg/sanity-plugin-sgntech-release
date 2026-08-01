@@ -63,6 +63,10 @@ export interface ReleaseData {
   /** Imprecise date, e.g. `Spring 2027` — used when no exact date exists yet. */
   releaseDateText?: string
   tracks?: ReleaseTrack[]
+  /** Link to the release's own page. Beats whatever `resolveHref` returns. */
+  url?: string
+  /** Slug of the release document, for building the link with `resolveHref`. */
+  slug?: {current?: string} | string
 }
 
 /**
@@ -75,6 +79,8 @@ export interface ReleaseEmbedValue extends ReleaseData {
   _key?: string
   /** Dereferenced release document. */
   release?: ReleaseData | null
+  /** Show the tracklist in this particular embed. Defaults to `true`. */
+  showTracklist?: boolean
 }
 
 /**

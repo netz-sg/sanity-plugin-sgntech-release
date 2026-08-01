@@ -23,8 +23,10 @@ export {
   coverUrlOf,
   isUnknownTrack,
   placeholderWidth,
+  releaseHref,
   releaseStatus,
   resolveRelease,
+  slugOf,
   trackProgress,
   usableTracks,
 } from './lib/release'

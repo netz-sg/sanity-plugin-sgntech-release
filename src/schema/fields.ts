@@ -114,6 +114,15 @@ export function releaseFields(options: ReleaseFieldOptions = {}) {
     }),
 
     defineField({
+      name: 'url',
+      title: 'Link to the release page',
+      description:
+        'Optional. Leave empty to let the frontend build the link from the release itself.',
+      type: 'url',
+      validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https']}),
+    }),
+
+    defineField({
       name: 'tracks',
       title: 'Tracklist',
       description:

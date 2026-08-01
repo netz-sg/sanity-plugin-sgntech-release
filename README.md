@@ -21,6 +21,8 @@
 - A `releaseEmbed` block for Portable Text: cover on one side, title, artist, kind of release and label on the other, tracklist underneath.
 - **Half-known tracklists.** Every position is listed; tracks that have not been announced are marked as such and render as a placeholder bar. Two singles out and the rest under wraps is a normal state, not a broken one.
 - **The release state comes from the date**, never from a checkbox: a date in the future reads "out on", a date in the past reads "released", a rough date like `Spring 2027` reads "announced for", nothing at all reads "to be announced". Nobody has to flip anything on release day.
+- **Tracklist optional per embed.** A switch on the block decides whether the list shows up — the same album can appear with its full tracklist in one article and as a bare cover card in another.
+- **Optional link to the release page.** Either a URL typed in the Studio or one built by your own routing, applied to cover and title.
 - A `release` document type, so one album is maintained in one place and every article embedding it updates at once — or type the fields straight into the block for a one-off mention.
 - Optional reference to your own artist documents; plain text otherwise.
 - `sanity-plugin-sgntech-release/render` — the React renderer. That entry point does **not** import `sanity`, so your app bundle stays clean.
@@ -86,6 +88,9 @@ releaseEmbed({
 })
 ```
 
+Editors get two switches on the block itself: **Show tracklist** and an optional **Link to the
+release page**.
+
 ### Reference or inline
 
 The block offers both. Picking a release hides the inline fields, so the same album is never
@@ -123,7 +128,7 @@ body[]{
   _type == "releaseEmbed" => {
     ...,
     cover{..., asset->{url, altText}},
-    release->{..., cover{..., asset->{url, altText}}, artist->{name}}
+    release->{..., slug, cover{..., asset->{url, altText}}, artist->{name}}
   }
 }
 ```
@@ -194,6 +199,29 @@ const builder = imageUrlBuilder(client)
 />
 ```
 
+### Linking to the release page
+
+An explicit URL in the Studio always wins. Without one, `resolveHref` builds the link — that is
+where your site's routing lives, since a plugin cannot know it:
+
+```tsx
+import Link from 'next/link'
+import {Release, slugOf} from 'sanity-plugin-sgntech-release/render'
+
+;<Release
+  value={block}
+  resolveHref={(release) => `/releases/${slugOf(release)}`}
+  renderLink={({href, className, children}) => (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  )}
+/>
+```
+
+Absolute `http(s)` links open in a new tab with `rel="noreferrer noopener"`; relative ones stay in
+the tab. Pass `linkCover={false}` to link only the title.
+
 ## Styling
 
 ```css
@@ -211,7 +239,7 @@ const builder = imageUrlBuilder(client)
 
 Class names: `sgn-release`, `__head`, `__cover`, `__meta`, `__title`, `__artist`, `__facts`,
 `__fact`, `__status`, `__tracks`, `__track`, `__track-title`, `__featuring`, `__duration`,
-`__single`, `__placeholder`. The wrapper carries `data-state` (`released`, `upcoming`, `announced`,
+`__single`, `__placeholder`, `__link`. The wrapper carries `data-state` (`released`, `upcoming`, `announced`,
 `unknown`) and `data-type`, so a release that is already out can look different without extra
 markup.
 

@@ -66,7 +66,18 @@ export function createReleaseEmbedType(options: ReleaseEmbedTypeOptions = {}) {
     title,
     type: 'object',
     icon: ReleaseIcon,
-    fields: [...referenceField, ...inlineFields],
+    fields: [
+      ...referenceField,
+      ...inlineFields,
+      // Presentation, so it belongs to the embed and not to the release itself:
+      // the same album may show its tracklist in one article and not in another.
+      defineField({
+        name: 'showTracklist',
+        title: 'Show tracklist',
+        type: 'boolean',
+        initialValue: true,
+      }),
+    ],
     validation: (rule) =>
       rule.custom((value) => {
         if (!value) return true

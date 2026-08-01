@@ -6,11 +6,18 @@ import {
   coverUrlOf,
   isUnknownTrack,
   placeholderWidth,
+  releaseHref,
   releaseStatus,
   resolveRelease,
   usableTracks,
 } from '../lib/release'
-import type {ReleaseEmbedValue, ReleaseImage, ReleaseStatus, ReleaseType} from '../lib/types'
+import type {
+  ReleaseData,
+  ReleaseEmbedValue,
+  ReleaseImage,
+  ReleaseStatus,
+  ReleaseType,
+} from '../lib/types'
 import {ensureReleaseStyles} from './styles'
 
 /**
@@ -65,8 +72,23 @@ export interface ReleaseProps {
   resolveImageUrl?: (image: ReleaseImage) => string | undefined
   /** Replace the `<img>` element, for example with `next/image`. */
   renderCover?: (context: {src?: string; alt: string}) => React.ReactNode
-  /** Show the track list. Defaults to `true`. */
+  /** Show the track list. Defaults to what the editor chose on the block. */
   showTracklist?: boolean
+  /** Link target for cover and title. Beats the value's own `url` field. */
+  href?: string
+  /**
+   * Builds the link from the release when no URL was entered — this is where a
+   * site maps its own routing, e.g. `(release) => `/releases/${slugOf(release)}``.
+   */
+  resolveHref?: (release: ReleaseData) => string | undefined
+  /** Link the cover as well as the title. Defaults to `true`. */
+  linkCover?: boolean
+  /** Replace the `<a>` element, for example with `next/link`. */
+  renderLink?: (context: {
+    href: string
+    className: string
+    children: React.ReactNode
+  }) => React.ReactNode
   /** Formats the exact release date. Defaults to the ISO date. */
   formatDate?: (date: Date) => string
   /** Reference point for "released" vs "out on". Defaults to the current date. */
@@ -108,10 +130,12 @@ export function Release(props: ReleaseProps): React.JSX.Element | null {
     injectStyles = true,
     resolveImageUrl,
     renderCover,
-    showTracklist = true,
     formatDate,
     now,
     titleAs: Title = 'p',
+    resolveHref,
+    linkCover = true,
+    renderLink,
   } = props
 
   useEffect(() => {
@@ -132,6 +156,26 @@ export function Release(props: ReleaseProps): React.JSX.Element | null {
   const src = coverUrlOf(release, resolveImageUrl)
   const alt = coverAltOf(release)
   const tracks = usableTracks(release.tracks)
+  const showTracklist = props.showTracklist ?? value.showTracklist ?? true
+  const href = props.href ?? releaseHref(release, resolveHref)
+
+  const link = (children: React.ReactNode, className: string): React.ReactNode => {
+    if (!href) return children
+    if (renderLink) return renderLink({href, className, children})
+
+    // Only absolute http(s) links leave the site; relative ones stay in the tab.
+    const external = /^https?:\/\//i.test(href)
+    return (
+      <a
+        className={className}
+        href={href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noreferrer noopener' : undefined}
+      >
+        {children}
+      </a>
+    )
+  }
   const status = releaseStatus(release, now ?? new Date())
   const typeLabel = release.type ? labels.types[release.type] : undefined
   const facts = [typeLabel, (release.label ?? '').trim() || undefined].filter(Boolean)
@@ -145,16 +189,21 @@ export function Release(props: ReleaseProps): React.JSX.Element | null {
       <div className="sgn-release__head">
         {(src || renderCover) && (
           <div className="sgn-release__cover">
-            {renderCover ? (
-              renderCover({src, alt})
-            ) : (
-              <img src={src} alt={alt} loading="lazy" decoding="async" />
-            )}
+            {(() => {
+              const picture = renderCover ? (
+                renderCover({src, alt})
+              ) : (
+                <img src={src} alt={alt} loading="lazy" decoding="async" />
+              )
+              return linkCover ? link(picture, 'sgn-release__link') : picture
+            })()}
           </div>
         )}
 
         <div className="sgn-release__meta">
-          {title && <Title className="sgn-release__title">{title}</Title>}
+          {title && (
+            <Title className="sgn-release__title">{link(title, 'sgn-release__link')}</Title>
+          )}
           {artist && <p className="sgn-release__artist">{artist}</p>}
 
           {facts.length > 0 && (
