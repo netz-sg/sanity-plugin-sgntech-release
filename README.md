@@ -34,7 +34,7 @@
 npm install sanity-plugin-sgntech-release
 ```
 
-Requires Sanity Studio v5 or v6 and React 18 or 19. No runtime dependencies.
+Requires Sanity Studio v6 (6.27 or later) or v7, React 19.2 or later and Node.js 22.12 or later. No runtime dependencies.
 
 📦 On npm: [sanity-plugin-sgntech-release](https://www.npmjs.com/package/sanity-plugin-sgntech-release)
 
