@@ -1,4 +1,4 @@
-import {useEffect} from 'react'
+import {useEffect, useState} from 'react'
 
 import {
   artistNameOf,
@@ -142,6 +142,8 @@ export function Release(props: ReleaseProps): React.JSX.Element | null {
     if (injectStyles) ensureReleaseStyles()
   }, [injectStyles])
 
+  const [mountedAt] = useState(() => new Date())
+
   const labels = {
     ...DEFAULT_LABELS,
     ...props.labels,
@@ -176,7 +178,7 @@ export function Release(props: ReleaseProps): React.JSX.Element | null {
       </a>
     )
   }
-  const status = releaseStatus(release, now ?? new Date())
+  const status = releaseStatus(release, now ?? mountedAt)
   const typeLabel = release.type ? labels.types[release.type] : undefined
   const facts = [typeLabel, (release.label ?? '').trim() || undefined].filter(Boolean)
 
